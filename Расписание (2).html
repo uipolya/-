@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Колледж — Расписание групп</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --line:#dfe5ef; --ink:#1c2433; --muted:#6b768c;
+  --accent:#1f5cc0; --accent2:#e8f0fe; --ok:#1a7f37; --bad:#b00020; --warn:#b26a00;
+  --shadow:0 1px 2px #00000008; --glass:rgba(255,255,255,.65);
+  --c-lec:#1f5cc0; --c-prac:#1a7f37; --c-lab:#8b5cf6; --c-pe:#e07b00; --c-work:#b00020;
+}
+body.dark{
+  --bg:#0f1420; --card:#171e2e; --line:#273046; --ink:#e8edf7; --muted:#94a0b8;
+  --accent:#5b8bff; --accent2:#1d2a48; --ok:#4ade80; --bad:#ff6b6b; --warn:#f5b45a;
+  --shadow:0 1px 2px #00000040; --glass:rgba(23,30,46,.6);
+  --c-lec:#5b8bff; --c-prac:#4ade80; --c-lab:#a78bfa; --c-pe:#f5b45a; --c-work:#ff6b6b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 90px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+::-webkit-scrollbar-track{background:transparent}
+
+.hero{position:relative;overflow:hidden;border-radius:20px;margin-bottom:16px}
+.hero::before{
+  content:"";position:absolute;inset:-40% -10% auto auto;width:520px;height:420px;
+  background:radial-gradient(circle at 30% 30%, rgba(31,92,192,.35), rgba(31,92,192,0) 60%),
+             radial-gradient(circle at 70% 70%, rgba(120,90,255,.25), rgba(120,90,255,0) 60%);
+  filter:blur(10px);pointer-events:none;
+}
+header{position:sticky;top:0;z-index:30;padding:10px 0;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0 0 16px 16px}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#2f7cf0);color:#fff;display:grid;place-items:center;font-family:"Unbounded",sans-serif;font-weight:800;font-size:20px;flex:none;box-shadow:0 6px 20px rgba(31,92,192,.35)}
+.brand h1{font-family:"Unbounded",sans-serif;font-size:19px;margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.badge{font-family:"Inter",sans-serif;font-size:11px;background:var(--accent2);color:var(--accent);border-radius:20px;padding:3px 10px;margin-left:8px;font-weight:600}
+.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.themeBtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px;display:grid;place-items:center;transition:.15s}
+.themeBtn:hover{transform:translateY(-1px);border-color:var(--accent)}
+.roleBtn{font-family:inherit;font-size:13px;font-weight:600;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.roleBtn:hover{border-color:var(--accent)}
+.roleBtn.admin{background:var(--ok);border-color:var(--ok);color:#fff}
+
+.crumbs{font-size:12.5px;color:var(--muted);margin:12px 0 4px}
+.crumbs b{color:var(--ink);font-weight:600}
+.crumbs a{color:var(--accent);text-decoration:none;cursor:pointer}
+.crumbs a:hover{text-decoration:underline}
+
+.tabs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tab{font-family:inherit;font-size:13.5px;font-weight:600;padding:9px 16px;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:none;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+.tab:hover{color:var(--accent);background:var(--accent2)}
+.tab.active{background:var(--card);color:var(--accent);border-color:var(--line);position:relative;top:1px}
+.tabpane{display:none}
+.tabpane.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 12px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.chips{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.chip{position:relative;overflow:hidden;font-family:inherit;font-size:13.5px;padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--accent)}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chip.today{box-shadow:inset 0 -3px 0 var(--ok)}
+.chip.ghost{background:transparent}
+.chip.ghost:hover{background:var(--accent2)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .5s ease-out;pointer-events:none}
+.chip:not(.sel) .ripple{background:rgba(31,92,192,.25)}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+
+select,input{font-family:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+
+.next{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 14px;display:flex;gap:12px;align-items:center;font-size:13.5px;background:linear-gradient(120deg,var(--accent2),transparent)}
+.next .n-ico{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;font-weight:700}
+.next .n-title{font-weight:700}
+.next .n-sub{color:var(--muted);font-size:12.5px}
+.next .n-count{margin-left:auto;font-weight:700;color:var(--accent)}
+
+.dayname{font-family:"Unbounded",sans-serif;font-size:19px;font-weight:800;margin:4px 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dayname .date{font-family:"Inter",sans-serif;font-size:13px;font-weight:400;color:var(--muted)}
+
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top}
+th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;background:var(--accent2)}
+tr:last-child td{border-bottom:none}
+tbody tr{transition:transform .12s,box-shadow .12s,background .15s;animation:rowIn .3s ease both;animation-delay:calc(var(--i) * 40ms)}
+tbody tr:hover{transform:translateY(-1px);box-shadow:0 6px 18px #00000010;background:var(--accent2)}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+td.no{font-weight:700;color:var(--accent);width:56px}
+td.subj{font-weight:600}
+td.teacher{color:var(--muted);font-size:12.5px}
+td.room{font-size:12.5px;white-space:nowrap}
+.time{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.flag{font-size:11.5px;font-weight:600;margin-left:7px;padding:2px 8px;border-radius:10px;display:inline-block}
+.flag.changed{background:#fdf3e4;color:var(--warn)}
+.flag.now{background:var(--ok);color:#fff}
+mark{background:var(--warn);color:#000;border-radius:4px;padding:0 3px}
+.dim{color:var(--muted)}
+
+.subj-ico{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent2);margin-right:8px;font-size:13px;vertical-align:-4px}
+.type-bar{display:inline-block;width:3px;height:16px;border-radius:2px;margin-right:8px;vertical-align:-3px}
+.type-lec{background:var(--c-lec)}
+.type-prac{background:var(--c-prac)}
+.type-lab{background:var(--c-lab)}
+.type-pe{background:var(--c-pe)}
+.type-work{background:var(--c-work)}
+.type-label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin-left:6px}
+
+.skel{padding:16px 0}
+.sk-row{height:16px;background:linear-gradient(90deg,var(--line) 25%,transparent 50%,var(--line) 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px;margin:10px 0}
+@keyframes sk{to{background-position:-200% 0}}
+
+.empty{color:var(--muted);font-size:14px;padding:30px 16px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.empty svg{display:block;margin:0 auto 10px;opacity:.7}
+.empty button{margin-top:12px}
+
+.note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.foot{margin-top:22px;color:var(--muted);font-size:12px;text-align:center;line-height:1.7}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}
+kbd{font-family:inherit;background:var(--accent2);color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-size:13.5px;z-index:50;transition:.22s;max-width:88vw;display:flex;gap:8px;align-items:center;box-shadow:0 10px 40px #00000022}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .ti{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;font-weight:800;flex:none}
+.toast.ok .ti{background:var(--ok)}
+.toast.err .ti{background:var(--bad)}
+.toast.info .ti{background:var(--accent)}
+
+.roleBox{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--accent2);font-size:13.5px;margin-bottom:12px;flex-wrap:wrap}
+.roleBox.locked{background:transparent;border-style:dashed}
+.roleBox .rb-ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:16px;background:var(--card);border:1px solid var(--line)}
+.roleBox.unlocked .rb-ico{background:var(--ok);color:#fff;border-color:var(--ok)}
+.roleBox .rb-title{font-weight:700}
+.roleBox .rb-sub{color:var(--muted);font-size:12.5px}
+.roleBox button{margin-left:auto}
+
+.modal{position:fixed;inset:0;background:#00000055;display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.show{display:flex}
+.modal-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 30px 80px #00000055}
+.modal-card h3{margin:0 0 6px;font-size:18px;font-family:"Unbounded",sans-serif}
+.modal-card p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.modal-card .m-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.btn-primary{font-family:inherit;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;transition:.15s}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-ghost{font-family:inherit;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:.15s}
+.btn-ghost:hover{background:var(--accent2)}
+
+.hist{list-style:none;margin:10px 0 0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px;flex-wrap:wrap}
+.hist li:last-child{border:none}
+.hist .ht{color:var(--muted);font-size:12px}
+
+.cmp-grid{width:100%;border-collapse:collapse;margin-top:8px}
+.cmp-grid th,.cmp-grid td{border:1px solid var(--line);padding:8px 10px;font-size:13px;vertical-align:top}
+.cmp-grid th{background:var(--accent2);color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.cmp-grid td.cell-empty{background:rgba(26,127,55,.08)}
+.cmp-grid td.cell-busy{background:transparent}
+.cmp-grid .pair-title{font-weight:700;color:var(--accent);font-size:13px}
+.cmp-grid .cell-line{display:block;margin:2px 0}
+.cmp-grid .who{display:inline-block;font-weight:700;font-size:11px;color:var(--muted);margin-right:6px;min-width:64px}
+.cmp-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.cmp-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.cmp-legend .le{background:rgba(26,127,55,.25);border:1px solid rgba(26,127,55,.5)}
+.cmp-legend .lb{background:var(--accent2);border:1px solid var(--line)}
+
+@media(max-width:600px){
+  .filters{flex-direction:column;align-items:stretch}
+  .tab{padding:8px 12px;font-size:13px}
+  .header-actions{width:100%;margin-left:0;justify-content:flex-end}
+  table,thead,tbody,tr,th,td{display:block;width:100%}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
+  tbody td{border:none;padding:3px 0}
+  td.no{width:auto;font-size:13px}
+  td.no .time{font-size:12px}
+  td.room{white-space:normal}
+  td.subj{font-size:16px;margin-top:2px}
+  td.teacher{font-size:12.5px}
+  .cmp-grid,.cmp-grid tbody,.cmp-grid tr,.cmp-grid td,.cmp-grid th{display:revert}
+  .cmp-grid{display:table}
+}
+
+@media print{
+  @page{margin:16mm}
+  body{background:#fff;color:#000}
+  header,.tabs,.card:not(#schedCard),.chip,.toast,.note,.filters input,.filters select,.filters button,.crumbs,.next,.roleBox,.modal,.foot kbd{display:none!important}
+  .wrap{max-width:100%;padding:0}
+  #schedCard{border:none;box-shadow:none;margin:0;padding:0}
+  #schedCard::before{content:"Расписание · " attr(data-group) " · " attr(data-day);display:block;font-family:"Unbounded",sans-serif;font-size:20px;font-weight:800;margin-bottom:8px;}
+  #schedCard::after{content:"Сформировано " attr(data-date);display:block;font-size:11px;color:#555;margin-top:10px;}
+  #sched table{border-collapse:collapse;width:100%}
+  #sched thead{display:table-header-group}
+  #sched tr{display:table-row;animation:none}
+  #sched td,#sched th{display:table-cell;border:1px solid #999;color:#000;background:#fff;padding:8px}
+  #sched tr:hover{transform:none;box-shadow:none;background:#fff}
+  .dayname{display:block;margin:0 0 8px;font-size:16px}
+  .flag.now,.flag.changed{background:#eee;color:#000;border:1px solid #999}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <header>
+      <div class="brand">
+        <div class="logo">К</div>
+        <div>
+          <h1>Расписание занятий <span class="badge">версия 1.6</span></h1>
+          <p>Колледж · группы и дни недели · замены и переносы</p>
+        </div>
+        <div class="header-actions">
+          <button class="roleBtn" id="roleBtn">Войти как староста</button>
+          <button class="themeBtn" id="themeBtn" title="Переключить тему">🌙</button>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <div class="crumbs" id="crumbs">Колледж / <b>—</b></div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="sched">Расписание</button>
+    <button class="tab" data-tab="cmp">Сравнить</button>
+    <button class="tab" data-tab="repl">Замены</button>
+    <button class="tab" data-tab="about">О системе</button>
+  </nav>
+
+  <section class="tabpane active" id="pane-sched">
+    <div class="card">
+      <h2>Выберите группу и день</h2>
+      <div class="filters">
+        <div class="field" style="margin:0">
+          <label for="grp">Группа</label>
+          <select id="grp" style="min-width:230px">
+            <option value="ТЭСИС 26-02" selected>ТЭСИС 26-02 · Телекоммуникации</option>
+            <option value="ТЭСИС 26-01-2">ТЭСИС 26-01-2 · Телекоммуникации</option>
+            <option value="ИС 25-01">ИС 25-01 · Информационные системы</option>
+            <option value="ИС 25-01-1">ИС 25-01-1 · Информационные системы</option>
+            <option value="ИС 24-02">ИС 24-02 · Информационные системы</option>
+            <option value="ИС 24-02П">ИС 24-02П · Информационные системы</option>
+            <option value="Д 26-01-1П">Д 26-01-1П · Дизайн</option>
+            <option value="М 26-01-1">М 26-01-1 · Математика</option>
+            <option value="ТИК 26-01-1">ТИК 26-01-1 · Телекоммуникации</option>
+            <option value="ТИК 26-01-2П">ТИК 26-01-2П · Телекоммуникации</option>
+            <option value="ТИК 25-01-2">ТИК 25-01-2 · Телекоммуникации</option>
+            <option value="ПКД 26-01-1П">ПКД 26-01-1П · Кондитерское дело</option>
+            <option value="С-21">С-21 · Программирование</option>
+            <option value="С-22">С-22 · Сетевое администрирование</option>
+            <option value="Э-31">Э-31 · Экономика</option>
+            <option value="П-19">П-19 · Право</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0;flex:1;min-width:210px">
+          <label>День недели</label>
+          <div class="chips" id="dayChips">
+            <button class="chip day" data-day="ПН">ПН</button>
+            <button class="chip day" data-day="ВТ">ВТ</button>
+            <button class="chip day" data-day="СР">СР</button>
+            <button class="chip day" data-day="ЧТ">ЧТ</button>
+            <button class="chip day" data-day="ПТ">ПТ</button>
+            <button class="chip day" data-day="СБ">СБ</button>
+            <button class="chip" id="btnWeek" type="button">Вся неделя</button>
+            <button class="chip ghost" id="btnNow" type="button">Сейчас</button>
+            <button class="chip ghost" id="btnCopy" type="button">Копировать</button>
+            <button class="chip ghost" id="btnShare" type="button">Поделиться</button>
+            <button class="chip ghost" id="btnIcs" type="button">В календарь</button>
+            <button class="chip ghost" type="button" onclick="window.print()">Печать</button>
+          </div>
+        </div>
+      </div>
+      <div class="filters" style="margin-top:12px">
+        <input id="q" placeholder="Поиск: преподаватель или аудитория" style="flex:1;min-width:220px">
+      </div>
+    </div>
+
+    <div class="card" id="schedCard">
+      <h2>Расписание</h2>
+      <div class="next" id="nextWidget" style="display:none"></div>
+      <div class="dayname" id="dayName">Понедельник <span class="date" id="dayDate"></span></div>
+      <div id="sched"></div>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pane-cmp">
+    <div class="card">
+      <h2>Сравнение двух групп</h2>
+      <div class="filters">
+        <div class="field" style="margin:0"><label for="cmpA">Группа A</label><select id="cmpA" style="min-width:220px"></select></div>
+        <div class="field" style="margin:0"><label for="cmpB">Группа B</label><select id="cmpB" style="min-width:220px"></select></div>
+        <button class="chip" id="btnCmpSwap" type="button">⇄ Поменять</button>
+      </div>
+      <div class="cmp-legend">
+        <span><i class="le"></i>у обеих групп окно</span>
+        <span><i class="lb"></i>у одной или обеих пара</span>
+      </div>
+      <div id="cmpOut" style="margin-top:10px"></div>
+      <div class="note">Серые ячейки — общее «окно», когда у обеих групп нет пары.</div>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pane-repl">
+    <div class="card">
+      <h2>Замена аудитории</h2>
+      <div id="roleBox" class="roleBox locked"></div>
+      <div class="filters" style="margin-top:4px">
+        <input id="repDate" placeholder="дата 12.05" style="width:130px">
+        <input id="repPair" placeholder="пара №" style="width:92px">
+        <input id="repRoom" placeholder="новая аудитория" style="width:160px">
+        <button class="chip" id="btnReplace" style="background:var(--accent);border-color:var(--accent);color:#fff" type="button">Сохранить замену</button>
+      </div>
+      <div class="note">Староста — студент, которого группа выбрала ответственным. Он один может менять аудиторию в расписании.</div>
+      <ul class="hist" id="hist"></ul>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pane-about">
+    <div class="card">
+      <h2>О системе</h2>
+      <div class="note" style="margin-top:0">Учебный проект по разработке информационной системы: работающий сайт с расписанием — выбор группы, дня недели, замены аудиторий с проверкой прав старосты, сравнение групп и цветовые метки предметов.</div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span class="dot"></span>Учебная информационная система колледжа · 04.12.2026<br>
+    ⌨ <kbd>1</kbd>–<kbd>6</kbd> дни · <kbd>W</kbd> неделя · <kbd>N</kbd> сейчас · <kbd>A</kbd> войти/выйти как староста<br>
+    <span id="upd">данные обновлены только что</span>
+  </div>
+</div>
+
+<div class="modal" id="loginModal">
+  <div class="modal-card">
+    <h3>Вход как староста</h3>
+    <p id="loginText">Подтвердите, что вы староста группы — тогда сможете менять аудитории в расписании.</p>
+    <div class="m-actions">
+      <button class="btn-ghost" id="loginCancel">Отмена</button>
+      <button class="btn-primary" id="loginConfirm">Да, я староста</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ti">i</span><span class="tt">Готово</span></div>
+
+<script>
+"use strict";
+const DAY_NAMES={ПН:"Понедельник",ВТ:"Вторник",СР:"Среда",ЧТ:"Четверг",ПТ:"Пятница",СБ:"Суббота"};
+const DAY_ABBR=["ПН","ВТ","СР","ЧТ","ПТ","СБ"];
+const WEEK=["ПН","ВТ","СР","ЧТ","ПТ","СБ"];
+const TIMES={1:"09:00–10:30",2:"10:40–12:10",3:"12:40–14:10",4:"14:20–15:50",5:"16:00–17:30"};
+function dayFromDate(d){return DAY_ABBR[(d.getDay()+6)%7];}
+function $(id){return document.getElementById(id);}
+
+let curGroup="ТЭСИС 26-02";
+let curDay=dayFromDate(new Date());
+let weekMode=false;
+let isAdminNow=false;
+let lastRenderAt=Date.now();
+const replacements={};
+const history=[];
+
+const out=$("sched"), dayName=$("dayName"), dayDate=$("dayDate"), toastEl=$("toast");
+
+(function(){
+  const saved=localStorage.getItem("theme");
+  if(saved==="dark"||(!saved&&window.matchMedia("(prefers-color-scheme: dark)").matches)) document.body.classList.add("dark");
+  syncThemeBtn();
+})();
+function syncThemeBtn(){ $("themeBtn").textContent=document.body.classList.contains("dark")?"☀️":"🌙"; }
+$("themeBtn").addEventListener("click",function(){
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme",document.body.classList.contains("dark")?"dark":"light");
+  syncThemeBtn();
+});
+
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active");});
+    t.classList.add("active");
+    document.querySelectorAll(".tabpane").forEach(function(p){p.classList.remove("active");});
+    var pane=$("pane-"+t.dataset.tab); if(pane) pane.classList.add("active");
+    if(t.dataset.tab==="repl") updateRoleBox();
+    if(t.dataset.tab==="cmp") renderCompare();
+  });
+});
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("active",x.dataset.tab===name);});
+  document.querySelectorAll(".tabpane").forEach(function(p){p.classList.toggle("active",p.id==="pane-"+name);});
+  if(name==="repl") updateRoleBox();
+  if(name==="cmp") renderCompare();
+}
+
+document.addEventListener("pointerdown",function(e){
+  var c=e.target.closest(".chip"); if(!c) return;
+  var r=c.getBoundingClientRect();
+  var s=document.createElement("span");
+  s.className="ripple";
+  var d=Math.max(r.width,r.height);
+  s.style.width=s.style.height=d+"px";
+  s.style.left=(e.clientX-r.left-d/2)+"px";
+  s.style.top=(e.clientY-r.top-d/2)+"px";
+  c.appendChild(s);
+  setTimeout(function(){s.remove();},520);
+});
+
+const SUBJ_ICON=[
+  [/информатик|программ|алгоритм|базы данных|веб-технолог|операционн|микроконтроллер|архитектур/i, "💻"],
+  [/матем|анализ|дискретн|вероятност|статистик/i, "📐"],
+  [/физик/i, "⚛️"],
+  [/хими/i, "🧪"],
+  [/истор|право|логик|криминалист|конституц|гражданск|уголовн/i, "⚖️"],
+  [/русск|язык|этик|литератур/i, "📖"],
+  [/рисуно|композиц|живопис|цветовед|дизайн|шрифт|фотограф/i, "🎨"],
+  [/физкультур|спорт/i, "🏃"],
+  [/кондитер|технолог|санитар|оборудован|калькуляц/i, "🍰"],
+  [/эконом|бухгалт|финанс|налог|аудит|маркетинг/i, "💰"],
+  [/телеком|электроник|схемотехник|электротехник|радиотех|оптик|волокон|связ/i, "📡"],
+  [/этик/i, "🌿"]
+];
+function subjIcon(name){
+  for(var i=0;i<SUBJ_ICON.length;i++){if(SUBJ_ICON[i][0].test(name)) return SUBJ_ICON[i][1];}
+  return "•";
+}
+function subjType(name,room){
+  if(/физкультур/i.test(name) || /спортзал/i.test(room)) return {cls:"type-pe",label:"физра"};
+  if(/мастерск/i.test(room) || /рисунок|композиц|живопис|цветовед|дизайн|шрифт|фотограф/i.test(name)) return {cls:"type-work",label:"мастерская"};
+  if(/лаб/i.test(room) || /лаборатор|технолог/i.test(name)) return {cls:"type-lab",label:"лаборатория"};
+  if(/практик/i.test(name)) return {cls:"type-prac",label:"практика"};
+  return {cls:"type-lec",label:"лекция"};
+}
+
+/* ===== УНИКАЛЬНЫЕ РАСПИСАНИЯ ДЛЯ КАЖДОЙ ГРУППЫ ===== */
+const GROUPS = {
+
+  /* Телекоммуникации, 1 курс */
+  "ТЭСИС 26-02": {
+    ПН:[
+      {p:1,s:"Введение в специальность",t:"Ларин П.Р.",r:"Ауд.310"},
+      {p:2,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:3,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"}
+    ],
+    ВТ:[
+      {p:1,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:2,s:"Электротехника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"},
+      {p:4,s:"Химия",t:"Кузнецова Е.Н.",r:"Ауд.410"}
+    ],
+    СР:[
+      {p:1,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:2,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:3,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    ЧТ:[
+      {p:1,s:"Телекоммуникации",t:"Ларин П.Р.",r:"Лаб.3"},
+      {p:2,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:3,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ПТ:[
+      {p:1,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:2,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    СБ:[]
+  },
+
+  /* Телекоммуникации, 1 курс, параллельная */
+  "ТЭСИС 26-01-2": {
+    ПН:[
+      {p:1,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:2,s:"Электротехника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:3,s:"Химия",t:"Кузнецова Е.Н.",r:"Ауд.410"},
+      {p:4,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ВТ:[
+      {p:1,s:"Введение в специальность",t:"Ларин П.Р.",r:"Ауд.310"},
+      {p:2,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    СР:[
+      {p:1,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:2,s:"Телекоммуникации",t:"Ларин П.Р.",r:"Лаб.3"},
+      {p:3,s:"Физкультура",t:"Смирнов Д.А.",r:"Спортзал"}
+    ],
+    ЧТ:[
+      {p:1,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:2,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:3,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    ПТ:[
+      {p:1,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:2,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    СБ:[]
+  },
+
+  /* ИС, 2 курс */
+  "ИС 25-01": {
+    ПН:[
+      {p:1,s:"Алгоритмы и структуры данных",t:"Иванов А.В.",r:"Ауд.205"},
+      {p:2,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:3,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:4,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    ВТ:[
+      {p:1,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:2,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:3,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"}
+    ],
+    СР:[
+      {p:1,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:2,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:3,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    ЧТ:[
+      {p:1,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:2,s:"Алгоритмы и структуры данных",t:"Иванов А.В.",r:"Ауд.205"},
+      {p:3,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    ПТ:[
+      {p:1,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"},
+      {p:3,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"}
+    ],
+    СБ:[]
+  },
+
+  /* ИС, 2 курс, параллельная */
+  "ИС 25-01-1": {
+    ПН:[
+      {p:1,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:2,s:"Алгоритмы и структуры данных",t:"Иванов А.В.",r:"Ауд.205"},
+      {p:3,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ВТ:[
+      {p:1,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:2,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:3,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:4,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    СР:[
+      {p:1,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:2,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    ЧТ:[
+      {p:1,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:2,s:"Физкультура",t:"Смирнов Д.А.",r:"Спортзал"},
+      {p:3,s:"Алгоритмы и структуры данных",t:"Иванов А.В.",r:"Ауд.205"}
+    ],
+    ПТ:[
+      {p:1,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:2,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    СБ:[]
+  },
+
+  /* ИС, 3 курс */
+  "ИС 24-02": {
+    ПН:[
+      {p:1,s:"Сети и телекоммуникации",t:"Волков И.Б.",r:"Ауд.502"},
+      {p:2,s:"Администрирование Linux",t:"Котов А.А.",r:"Лаб.4"},
+      {p:3,s:"Проектирование ИС",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ВТ:[
+      {p:1,s:"Администрирование Linux",t:"Котов А.А.",r:"Лаб.4"},
+      {p:2,s:"Сети и телекоммуникации",t:"Волков И.Б.",r:"Ауд.502"},
+      {p:3,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:4,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    СР:[
+      {p:1,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:2,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:3,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"}
+    ],
+    ЧТ:[
+      {p:1,s:"Проектирование ИС",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Сети и телекоммуникации",t:"Волков И.Б.",r:"Ауд.502"},
+      {p:3,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    ПТ:[
+      {p:1,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:2,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:3,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    СБ:[]
+  },
+
+  /* ИС, 3 курс, параллельная */
+  "ИС 24-02П": {
+    ПН:[
+      {p:1,s:"Проектирование ИС",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Сети и телекоммуникации",t:"Волков И.Б.",r:"Ауд.502"},
+      {p:3,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:4,s:"Физкультура",t:"Смирнов Д.А.",r:"Спортзал"}
+    ],
+    ВТ:[
+      {p:1,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:2,s:"Администрирование Linux",t:"Котов А.А.",r:"Лаб.4"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    СР:[
+      {p:1,s:"Сети и телекоммуникации",t:"Волков И.Б.",r:"Ауд.502"},
+      {p:2,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:3,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"}
+    ],
+    ЧТ:[
+      {p:1,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:2,s:"Проектирование ИС",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:3,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    ПТ:[
+      {p:1,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:2,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    СБ:[]
+  },
+
+  /* Дизайн */
+  "Д 26-01-1П": {
+    ПН:[
+      {p:1,s:"Рисунок",t:"Павлова Г.Ю.",r:"Мастерская 2"},
+      {p:2,s:"Композиция",t:"Павлова Г.Ю.",r:"Мастерская 2"},
+      {p:3,s:"История искусств",t:"Смирнова Д.А.",r:"Ауд.118"},
+      {p:4,s:"Цветоведение",t:"Смирнов Д.А.",r:"Мастерская 1"}
+    ],
+    ВТ:[
+      {p:1,s:"Живопись",t:"Смирнов Д.А.",r:"Мастерская 1"},
+      {p:2,s:"Шрифты",t:"Павлова Г.Ю.",r:"Мастерская 2"},
+      {p:3,s:"Фотографика",t:"Сергеева О.Л.",r:"Ауд.212"}
+    ],
+    СР:[
+      {p:1,s:"Композиция",t:"Павлова Г.Ю.",r:"Мастерская 2"},
+      {p:2,s:"Дизайн-проект",t:"Павлова Г.Ю.",r:"Мастерская 2"},
+      {p:3,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    ЧТ:[
+      {p:1,s:"Цветоведение",t:"Смирнов Д.А.",r:"Мастерская 1"},
+      {p:2,s:"История искусств",t:"Смирнова Д.А.",r:"Ауд.118"},
+      {p:3,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    ПТ:[
+      {p:1,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"},
+      {p:2,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"}
+    ],
+    СБ:[]
+  },
+
+  /* Математика */
+  "М 26-01-1": {
+    ПН:[
+      {p:1,s:"Математический анализ",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:2,s:"Теория вероятностей",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:3,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:4,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"}
+    ],
+    ВТ:[
+      {p:1,s:"Дискретная математика",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:2,s:"Химия",t:"Кузнецова Е.Н.",r:"Ауд.410"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    СР:[
+      {p:1,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:2,s:"Программирование",t:"Иванов А.В.",r:"Ауд.205"},
+      {p:3,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ЧТ:[
+      {p:1,s:"Математический анализ",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:2,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:3,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    ПТ:[
+      {p:1,s:"Теория вероятностей",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:2,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    СБ:[]
+  },
+
+  /* Телекоммуникации, 1 курс, другая */
+  "ТИК 26-01-1": {
+    ПН:[
+      {p:1,s:"Технологии связи",t:"Ларин П.Р.",r:"Лаб.3"},
+      {p:2,s:"Электротехника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:3,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"}
+    ],
+    ВТ:[
+      {p:1,s:"Цифровая схемотехника",t:"Волков И.Б.",r:"Лаб.3"},
+      {p:2,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:3,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:4,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    СР:[
+      {p:1,s:"Цифровая схемотехника",t:"Волков И.Б.",r:"Лаб.3"},
+      {p:2,s:"Технологии связи",t:"Ларин П.Р.",r:"Лаб.3"},
+      {p:3,s:"Электротехника",t:"Ларин П.Р.",r:"Лаб.1"}
+    ],
+    ЧТ:[
+      {p:1,s:"Электроника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:2,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:3,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ПТ:[
+      {p:1,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"},
+      {p:2,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"}
+    ],
+    СБ:[]
+  },
+
+  /* Телекоммуникации, 1 курс, параллельная */
+  "ТИК 26-01-2П": {
+    ПН:[
+      {p:1,s:"Цифровая схемотехника",t:"Волков И.Б.",r:"Лаб.3"},
+      {p:2,s:"Технологии связи",t:"Ларин П.Р.",r:"Лаб.3"},
+      {p:3,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:4,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    ВТ:[
+      {p:1,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:2,s:"Электротехника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:3,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"}
+    ],
+    СР:[
+      {p:1,s:"Электроника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:2,s:"Технологии связи",t:"Ларин П.Р.",r:"Лаб.3"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    ЧТ:[
+      {p:1,s:"Цифровая схемотехника",t:"Волков И.Б.",r:"Лаб.3"},
+      {p:2,s:"Физкультура",t:"Смирнов Д.А.",r:"Спортзал"},
+      {p:3,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ПТ:[
+      {p:1,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:2,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"}
+    ],
+    СБ:[]
+  },
+
+  /* Телекоммуникации, 2 курс */
+  "ТИК 25-01-2": {
+    ПН:[
+      {p:1,s:"Волоконная оптика",t:"Волков И.Б.",r:"Лаб.3"},
+      {p:2,s:"Радиотехника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:3,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"}
+    ],
+    ВТ:[
+      {p:1,s:"Цифровая схемотехника",t:"Волков И.Б.",r:"Лаб.3"},
+      {p:2,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:3,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:4,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    СР:[
+      {p:1,s:"Электротехника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:2,s:"Волоконная оптика",t:"Волков И.Б.",r:"Лаб.3"},
+      {p:3,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    ЧТ:[
+      {p:1,s:"Радиотехника",t:"Ларин П.Р.",r:"Лаб.1"},
+      {p:2,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:3,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ПТ:[
+      {p:1,s:"Проектирование сетей",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    СБ:[]
+  },
+
+  /* Кондитерское дело */
+  "ПКД 26-01-1П": {
+    ПН:[
+      {p:1,s:"Кондитерское дело",t:"Фёдорова Н.Н.",r:"Лаб.кухня"},
+      {p:2,s:"Технология приготовления",t:"Фёдорова Н.Н.",r:"Лаб.кухня"},
+      {p:3,s:"Санитария и гигиена",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:4,s:"Химия",t:"Кузнецова Е.Н.",r:"Ауд.410"}
+    ],
+    ВТ:[
+      {p:1,s:"Оборудование",t:"Фёдорова Н.Н.",r:"Лаб.кухня"},
+      {p:2,s:"Калькуляция",t:"Фёдорова Н.Н.",r:"Ауд.220"},
+      {p:3,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    СР:[
+      {p:1,s:"Санитария и гигиена",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Химия",t:"Кузнецова Е.Н.",r:"Ауд.410"},
+      {p:3,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"}
+    ],
+    ЧТ:[
+      {p:1,s:"Кондитерское дело",t:"Фёдорова Н.Н.",r:"Лаб.кухня"},
+      {p:2,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"},
+      {p:3,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"}
+    ],
+    ПТ:[
+      {p:1,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"},
+      {p:2,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"}
+    ],
+    СБ:[]
+  },
+
+  /* Программирование */
+  "С-21": {
+    ПН:[
+      {p:1,s:"Алгоритмы и структуры данных",t:"Иванов А.В.",r:"Ауд.205"},
+      {p:2,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"},
+      {p:3,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:4,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"},
+      {p:5,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    ВТ:[
+      {p:1,s:"Химия",t:"Кузнецова Е.Н.",r:"Ауд.410"},
+      {p:2,s:"Математика",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:3,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:4,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"}
+    ],
+    СР:[
+      {p:1,s:"Физкультура",t:"Смирнов Д.А.",r:"Спортзал"},
+      {p:2,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:3,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:4,s:"Сети и телекоммуникации",t:"Волков И.Б.",r:"Ауд.502"}
+    ],
+    ЧТ:[
+      {p:1,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:2,s:"Математика",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:3,s:"Алгоритмы и структуры данных",t:"Иванов А.В.",r:"Ауд.205"},
+      {p:4,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    ПТ:[
+      {p:1,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:2,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:3,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"}
+    ],
+    СБ:[]
+  },
+
+  /* Сетевое администрирование */
+  "С-22": {
+    ПН:[
+      {p:1,s:"Сети и коммутация",t:"Волков И.Б.",r:"Ауд.502"},
+      {p:2,s:"Администрирование Linux",t:"Котов А.А.",r:"Лаб.4"},
+      {p:3,s:"Математика",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:4,s:"Физика",t:"Петрова С.И.",r:"Ауд.301"}
+    ],
+    ВТ:[
+      {p:1,s:"Операционные системы",t:"Данилова О.С.",r:"Ауд.308"},
+      {p:2,s:"Сети и коммутация",t:"Волков И.Б.",r:"Ауд.502"},
+      {p:3,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:4,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"}
+    ],
+    СР:[
+      {p:1,s:"Администрирование Linux",t:"Котов А.А.",r:"Лаб.4"},
+      {p:2,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"},
+      {p:3,s:"Алгоритмы и структуры данных",t:"Иванов А.В.",r:"Ауд.205"},
+      {p:4,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"}
+    ],
+    ЧТ:[
+      {p:1,s:"Веб-технологии",t:"Сергеева О.Л.",r:"Ауд.212"},
+      {p:2,s:"Математика",t:"Орлова М.В.",r:"Ауд.211"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    ПТ:[
+      {p:1,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"},
+      {p:2,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:3,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"}
+    ],
+    СБ:[]
+  },
+
+  /* Экономика */
+  "Э-31": {
+    ПН:[
+      {p:1,s:"Экономика",t:"Фёдорова Н.Н.",r:"Ауд.118"},
+      {p:2,s:"Бухгалтерский учёт",t:"Павлова Г.Ю.",r:"Ауд.220"},
+      {p:3,s:"Налоги",t:"Фёдорова Н.Н.",r:"Ауд.118"},
+      {p:4,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    ВТ:[
+      {p:1,s:"Бухгалтерский учёт",t:"Павлова Г.Ю.",r:"Ауд.220"},
+      {p:2,s:"Экономика",t:"Фёдорова Н.Н.",r:"Ауд.118"},
+      {p:3,s:"Финансы",t:"Фёдорова Н.Н.",r:"Ауд.118"},
+      {p:4,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    СР:[
+      {p:1,s:"Аудит",t:"Фёдорова Н.Н.",r:"Ауд.118"},
+      {p:2,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"},
+      {p:3,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"}
+    ],
+    ЧТ:[
+      {p:1,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"},
+      {p:2,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"},
+      {p:3,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    ПТ:[
+      {p:1,s:"Налоги",t:"Фёдорова Н.Н.",r:"Ауд.118"},
+      {p:2,s:"Базы данных",t:"Гришин П.С.",r:"Ауд.309"}
+    ],
+    СБ:[]
+  },
+
+  /* Право */
+  "П-19": {
+    ПН:[
+      {p:1,s:"Уголовное право",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Криминалистика",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:3,s:"Этика",t:"Павлова Г.Ю.",r:"Ауд.220"},
+      {p:4,s:"Логика",t:"Павлова Г.Ю.",r:"Ауд.220"}
+    ],
+    ВТ:[
+      {p:1,s:"Гражданское право",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Русский язык",t:"Смирнова Д.А.",r:"Ауд.118"},
+      {p:3,s:"Информатика",t:"Орлов Д.В.",r:"Ауд.301"}
+    ],
+    СР:[
+      {p:1,s:"Конституционное право",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Логика",t:"Павлова Г.Ю.",r:"Ауд.220"},
+      {p:3,s:"Физкультура",t:"Иванов А.В.",r:"Спортзал"}
+    ],
+    ЧТ:[
+      {p:1,s:"Криминалистика",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"Иностранный язык",t:"Новикова Л.Р.",r:"Ауд.114"},
+      {p:3,s:"Математика",t:"Кузнецова Е.Н.",r:"Ауд.204"}
+    ],
+    ПТ:[
+      {p:1,s:"Гражданское право",t:"Морозова Т.Д.",r:"Ауд.104"},
+      {p:2,s:"История",t:"Морозова Т.Д.",r:"Ауд.104"}
+    ],
+    СБ:[]
+  }
+};
+
+const GROUP_NAMES=Object.keys(GROUPS);
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function hl(text,q){
+  if(!q) return esc(text);
+  var re=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");
+  return esc(text).replace(re,"<mark>$1</mark>");
+}
+function parseTime(s){var p=s.split("–");var a=p[0].split(":");var b=p[1].split(":");return [parseInt(a[0])*60+parseInt(a[1]), parseInt(b[0])*60+parseInt(b[1])];}
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes();}
+function fmtAgo(ts){
+  var s=Math.max(0,Math.round((Date.now()-ts)/1000));
+  if(s<5) return "только что";
+  if(s<60) return s+" сек назад";
+  var m=Math.round(s/60);
+  return m+" мин назад";
+}
+
+function skeleton(){
+  out.innerHTML='<div class="skel">'+
+    '<div class="sk-row" style="width:60%"></div>'+
+    '<div class="sk-row" style="width:85%"></div>'+
+    '<div class="sk-row" style="width:75%"></div>'+
+    '<div class="sk-row" style="width:80%"></div>'+
+  '</div>';
+}
+
+function updateRoleUI(){
+  var rb=$("roleBtn");
+  if(isAdminNow){rb.classList.add("admin");rb.textContent="Выйти (староста · "+curGroup+")";}
+  else{rb.classList.remove("admin");rb.textContent="Войти как староста";}
+  updateRoleBox();
+}
+function updateRoleBox(){
+  var box=$("roleBox"); if(!box) return;
+  if(isAdminNow){
+    box.className="roleBox unlocked";
+    box.innerHTML='<div class="rb-ico">✓</div><div><div class="rb-title">Вы вошли как староста · '+esc(curGroup)+'</div><div class="rb-sub">Можете менять аудитории в расписании этой группы.</div></div><button class="btn-ghost" type="button" id="rbOut">Выйти</button>';
+    var b=$("rbOut"); if(b) b.addEventListener("click",logoutAdmin);
+  } else {
+    box.className="roleBox locked";
+    box.innerHTML='<div class="rb-ico">🔒</div><div><div class="rb-title">Замены делает только староста группы</div><div class="rb-sub">Войдите как староста, чтобы менять аудитории.</div></div><button class="btn-primary" type="button" id="rbIn">Войти как староста</button>';
+    var b=$("rbIn"); if(b) b.addEventListener("click",openLogin);
+  }
+}
+$("roleBtn").addEventListener("click",function(){ if(isAdminNow) logoutAdmin(); else openLogin(); });
+function openLogin(){
+  $("loginText").textContent='Подтвердите, что вы староста группы '+curGroup+'. После входа вы сможете менять аудитории в расписании этой группы.';
+  $("loginModal").classList.add("show");
+}
+$("loginCancel").addEventListener("click",function(){$("loginModal").classList.remove("show");});
+$("loginModal").addEventListener("click",function(e){if(e.target===$("loginModal"))$("loginModal").classList.remove("show");});
+$("loginConfirm").addEventListener("click",function(){
+  isAdminNow=true;
+  $("loginModal").classList.remove("show");
+  updateRoleUI();
+  renderHistory();
+  toast("Вы вошли как староста · "+curGroup,"ok");
+});
+function logoutAdmin(){
+  isAdminNow=false;
+  updateRoleUI();
+  renderHistory();
+  toast("Вы вышли из роли старосты","info");
+}
+
+function updateNext(){
+  var w=$("nextWidget");
+  var today=dayFromDate(new Date());
+  if(curGroup && GROUPS[curGroup] && curDay===today){
+    var rows=GROUPS[curGroup][today]||[];
+    var nm=nowMin();
+    var found=null;
+    for(var i=0;i<rows.length;i++){
+      var t=TIMES[rows[i].p]; if(!t) continue;
+      var rng=parseTime(t);
+      if(rng[0]>nm){found={r:rows[i],t:t,start:rng[0]};break;}
+    }
+    if(found){
+      var diff=found.start-nm;
+      w.style.display="flex";
+      w.innerHTML='<div class="n-ico">→</div><div><div class="n-title">Следующая: '+esc(found.r.s)+'</div><div class="n-sub">'+found.t+' · '+esc(found.r.r)+'</div></div><div class="n-count">через '+diff+' мин</div>';
+      return;
+    }
+  }
+  w.style.display="none";
+}
+
+function render(){
+  var q=($("q")?$("q").value.toLowerCase().trim():"");
+  var card=$("schedCard");
+  card.setAttribute("data-group",curGroup);
+  card.setAttribute("data-day",weekMode?"вся неделя":DAY_NAMES[curDay]);
+  card.setAttribute("data-date",new Date().toLocaleDateString("ru-RU"));
+  $("crumbs").innerHTML='<a onclick="switchTab(\'sched\')">Колледж</a> / <b>'+esc(curGroup)+'</b> / '+(weekMode?'вся неделя':DAY_NAMES[curDay]);
+  lastRenderAt=Date.now();
+  if(weekMode){renderWeek(q);updateNext();updateUpd();return;}
+  var rows=((GROUPS[curGroup]&&GROUPS[curGroup][curDay])||[]).filter(function(r){
+    return !q || (r.t+" "+r.r+" "+r.s).toLowerCase().indexOf(q)>=0;
+  });
+  dayName.textContent=DAY_NAMES[curDay]||curDay;
+  dayDate.textContent="группа "+curGroup+" · "+rows.length+" пара"+(rows.length===1?"":"ы");
+  if(rows.length===0){
+    out.innerHTML='<div class="empty">'+
+      '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+
+      'В этот день у группы '+esc(curGroup)+' занятий нет.'+
+      '<div><button class="chip" onclick="renderWeek()">Показать всю неделю</button></div>'+
+    '</div>';
+    updateNext();updateUpd();return;
+  }
+  var today=dayFromDate(new Date());
+  var nm=nowMin();
+  var html='<table><thead><tr><th>№</th><th>Предмет</th><th>Преподаватель</th><th>Аудитория</th></tr></thead><tbody>';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    var key=curGroup+"|"+curDay+"|"+r.p;
+    var room=replacements[key]||r.r;
+    var changed=replacements[key]?'<span class="flag changed">замена</span>':"";
+    var nowFlag="";
+    if(curDay===today && TIMES[r.p]){
+      var rng=parseTime(TIMES[r.p]);
+      if(nm>=rng[0] && nm<=rng[1]) nowFlag='<span class="flag now">сейчас идёт</span>';
+    }
+    var ico=subjIcon(r.s);
+    var ty=subjType(r.s,room);
+    html+='<tr style="--i:'+i+'"><td class="no">'+r.p+'<span class="time">'+TIMES[r.p]+'</span></td>'+
+      '<td class="subj"><span class="subj-ico">'+ico+'</span><span class="type-bar '+ty.cls+'"></span>'+hl(r.s,q)+'<span class="type-label">'+ty.label+'</span>'+changed+nowFlag+'</td>'+
+      '<td class="teacher">'+hl(r.t,q)+'</td>'+
+      '<td class="room">'+hl(room,q)+'</td></tr>';
+  }
+  html+='</tbody></table>';
+  out.innerHTML=html;
+  updateNext();updateUpd();
+}
+
+function renderWeek(q){
+  weekMode=true;
+  dayName.textContent="Вся неделя · группа "+curGroup;
+  dayDate.textContent="ПН–СБ";
+  q=q||"";
+  var html='<table><thead><tr><th>Пара</th>';
+  for(var i=0;i<WEEK.length;i++) html+='<th>'+WEEK[i]+'</th>';
+  html+='</tr></thead><tbody>';
+  for(var p=1;p<=5;p++){
+    html+='<tr style="--i:'+(p-1)+'"><td class="no">'+p+'<span class="time">'+TIMES[p]+'</span></td>';
+    for(var j=0;j<WEEK.length;j++){
+      var d=WEEK[j];
+      var rows=(GROUPS[curGroup]&&GROUPS[curGroup][d])||[];
+      var r=null;
+      for(var k=0;k<rows.length;k++){if(rows[k].p===p){r=rows[k];break;}}
+      html+='<td>';
+      if(r){
+        var key=curGroup+"|"+d+"|"+p;
+        var room=replacements[key]||r.r;
+        var ico=subjIcon(r.s);
+        html+='<span class="subj-ico" style="width:18px;height:18px;font-size:11px">'+ico+'</span><span class="subj">'+hl(r.s,q)+'</span><br><span class="dim">'+hl(room,q)+'</span>';
+      } else html+='<span class="dim">—</span>';
+      html+='</td>';
+    }
+    html+='</tr>';
+  }
+  html+='</tbody></table>';
+  out.innerHTML=html;
+  updateUpd();
+}
+
+function updateUpd(){ $("upd").textContent="данные обновлены "+fmtAgo(lastRenderAt); }
+
+function fillCmpSelects(){
+  var a=$("cmpA"), b=$("cmpB");
+  a.innerHTML=GROUP_NAMES.map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("");
+  b.innerHTML=GROUP_NAMES.map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>';}).join("");
+  a.value=GROUP_NAMES[0];
+  b.value=GROUP_NAMES[1]||GROUP_NAMES[0];
+  a.addEventListener("change",renderCompare);
+  b.addEventListener("change",renderCompare);
+  $("btnCmpSwap").addEventListener("click",function(){
+    var t=a.value; a.value=b.value; b.value=t; renderCompare();
+  });
+}
+function pairOf(g,d,p){
+  var rows=(GROUPS[g]&&GROUPS[g][d])||[];
+  for(var i=0;i<rows.length;i++){if(rows[i].p===p) return rows[i];}
+  return null;
+}
+function renderCompare(){
+  var a=$("cmpA"), b=$("cmpB"), outEl=$("cmpOut");
+  if(!a||!b||!outEl) return;
+  var gA=a.value, gB=b.value;
+  if(!gA||!gB){outEl.innerHTML='<div class="empty">Выберите две группы.</div>';return;}
+  var totalWindows=0, totalSlots=0;
+  var html='<table class="cmp-grid"><thead><tr><th>Пара</th>';
+  for(var i=0;i<WEEK.length;i++) html+='<th>'+WEEK[i]+'</th>';
+  html+='</tr></thead><tbody>';
+  for(var p=1;p<=5;p++){
+    html+='<tr><td class="pair-title">'+p+'<span class="time">'+TIMES[p]+'</span></td>';
+    for(var j=0;j<WEEK.length;j++){
+      var d=WEEK[j];
+      var ra=pairOf(gA,d,p), rb=pairOf(gB,d,p);
+      var isEmpty=!ra && !rb;
+      totalSlots++;
+      if(isEmpty) totalWindows++;
+      html+='<td class="'+(isEmpty?'cell-empty':'cell-busy')+'">';
+      html+='<span class="cell-line"><span class="who">'+esc(gA)+'</span>'+(ra?('<span class="subj-ico" style="width:16px;height:16px;font-size:10px">'+subjIcon(ra.s)+'</span>'+esc(ra.s)):'<span class="dim">окно</span>')+'</span>';
+      html+='<span class="cell-line"><span class="who">'+esc(gB)+'</span>'+(rb?('<span class="subj-ico" style="width:16px;height:16px;font-size:10px">'+subjIcon(rb.s)+'</span>'+esc(rb.s)):'<span class="dim">окно</span>')+'</span>';
+      html+='</td>';
+    }
+    html+='</tr>';
+  }
+  html+='</tbody></table>';
+  html+='<div class="note">Общих окон за неделю (обе группы свободны): <b>'+totalWindows+'</b> из '+totalSlots+'.</div>';
+  outEl.innerHTML=html;
+}
+
+$("grp").addEventListener("change",function(e){
+  curGroup=e.target.value;weekMode=false;
+  updateRoleUI();
+  skeleton();
+  setTimeout(function(){render();toast("Группа: "+curGroup,"info");},300);
+});
+var dayBtns=document.querySelectorAll(".chip.day");
+dayBtns.forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".chip.day").forEach(function(x){x.classList.remove("sel");x.classList.remove("today");});
+    this.classList.add("sel");
+    if(this.dataset.day===dayFromDate(new Date())) this.classList.add("today");
+    curDay=this.dataset.day;weekMode=false;
+    skeleton();
+    setTimeout(function(){render();toast("День: "+DAY_NAMES[curDay],"info");},200);
+  });
+});
+dayBtns.forEach(function(b){if(b.dataset.day===curDay){b.classList.add("sel");b.classList.add("today");}});
+
+$("btnWeek").addEventListener("click",function(){renderWeek();});
+$("btnNow").addEventListener("click",function(){
+  curDay=dayFromDate(new Date());weekMode=false;
+  document.querySelectorAll(".chip.day").forEach(function(x){x.classList.remove("sel");x.classList.remove("today");});
+  dayBtns.forEach(function(x){if(x.dataset.day===curDay){x.classList.add("sel");x.classList.add("today");}});
+  skeleton();
+  setTimeout(function(){render();toast("Сегодня: "+DAY_NAMES[curDay],"info");},200);
+});
+$("btnCopy").addEventListener("click",copySchedule);
+$("btnShare").addEventListener("click",shareLink);
+$("btnIcs").addEventListener("click",exportIcs);
+$("btnReplace").addEventListener("click",replace);
+if($("q")) $("q").addEventListener("input",render);
+
+function copySchedule(){
+  var lines=[];
+  for(var i=0;i<WEEK.length;i++){
+    var d=WEEK[i];
+    var rows=(GROUPS[curGroup]&&GROUPS[curGroup][d])||[];
+    if(!rows.length) continue;
+    var parts=rows.map(function(r){
+      return r.p+". "+TIMES[r.p]+" "+r.s+" — "+r.t+" — "+((replacements[curGroup+"|"+d+"|"+r.p])||r.r);
+    });
+    lines.push(curGroup+", "+d+":\n  "+parts.join("\n  "));
+  }
+  var text=lines.join("\n");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("Скопировано","ok");},function(){fallbackCopy(text);});
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.top="-9999px";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast("Скопировано","ok");}catch(e){toast("Буфер недоступен","err");}
+  document.body.removeChild(ta);
+}
+function shareLink(){
+  var url=location.origin+location.pathname+"?group="+encodeURIComponent(curGroup)+"&day="+curDay;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){toast("Ссылка скопирована","ok");},function(){fallbackCopy(url);});
+  } else fallbackCopy(url);
+}
+function exportIcs(){
+  function pad(n){return n<10?"0"+n:""+n;}
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//College//Schedule//RU"];
+  for(var i=0;i<WEEK.length;i++){
+    var d=WEEK[i];
+    var rows=(GROUPS[curGroup]&&GROUPS[curGroup][d])||[];
+    for(var j=0;j<rows.length;j++){
+      var r=rows[j];
+      var t=TIMES[r.p]; if(!t) continue;
+      var p=t.split("–"); var sh=p[0].split(":"); var eh=p[1].split(":");
+      var base=new Date();
+      var delta=(WEEK.indexOf(d)+1)-((base.getDay()+6)%7+1);
+      var dt=new Date(base.getFullYear(),base.getMonth(),base.getDate()+delta);
+      var ds=""+dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate());
+      var room=(replacements[curGroup+"|"+d+"|"+r.p])||r.r;
+      lines.push("BEGIN:VEVENT","UID:"+ds+"-"+r.p+"-"+Math.random().toString(36).slice(2)+"@college",
+        "DTSTAMP:"+ds+"T000000Z",
+        "DTSTART;TZID=Europe/Moscow:"+ds+"T"+pad(sh[0])+pad(sh[1])+"00",
+        "DTEND;TZID=Europe/Moscow:"+ds+"T"+pad(eh[0])+pad(eh[1])+"00",
+        "SUMMARY:"+r.s+" ("+curGroup+")",
+        "LOCATION:"+room,
+        "DESCRIPTION:Преподаватель: "+r.t,
+        "END:VEVENT");
+    }
+  }
+  lines.push("END:VCALENDAR");
+  var blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="raspisanie-"+curGroup.replace(/\s+/g,"_")+".ics";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+  toast("Файл календаря сохранён","ok");
+}
+function replace(){
+  var date=$("repDate").value.trim();
+  var pair=parseInt($("repPair").value,10);
+  var room=$("repRoom").value.trim();
+  var map={"01":"ПН","02":"ВТ","03":"СР","04":"ЧТ","05":"ПТ","06":"СБ"};
+  var day=map[date.split(".")[0]];
+  if(!isAdminNow){
+    toast("Это может только староста группы "+curGroup+". Войдите.","err");
+    openLogin();return;
+  }
+  if(!day){toast("Дата непонятная: нужен формат 12.05","err");return;}
+  var rows=(GROUPS[curGroup]&&GROUPS[curGroup][day])||[];
+  var found=false;
+  for(var i=0;i<rows.length;i++){if(rows[i].p===pair){found=true;break;}}
+  if(!found){toast("Такой пары у группы "+curGroup+" нет","err");return;}
+  if(!room){toast("Укажите новую аудиторию","err");return;}
+  replacements[curGroup+"|"+day+"|"+pair]=room;
+  var d=new Date();
+  history.unshift({when:d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}),group:curGroup,day:day,pair:pair,room:room,author:"староста"});
+  renderHistory();
+  curDay=day;weekMode=false;
+  document.querySelectorAll(".chip.day").forEach(function(x){x.classList.remove("sel");x.classList.remove("today");});
+  dayBtns.forEach(function(x){if(x.dataset.day===curDay){x.classList.add("sel");if(curDay===dayFromDate(new Date()))x.classList.add("today");}});
+  switchTab("sched");
+  render();
+  toast("Замена сохранена: "+room,"ok");
+}
+function renderHistory(){
+  var el=$("hist"); if(!el) return;
+  if(!history.length){el.innerHTML='<li><span class="ht">Замен пока нет. Здесь появятся замены, которые сделает староста.</span></li>';return;}
+  el.innerHTML=history.map(function(h){
+    return '<li><span><b>'+esc(h.author)+'</b> · '+esc(h.group)+' · '+h.day+' · пара '+h.pair+' → '+esc(h.room)+'</span><span class="ht">'+h.when+'</span></li>';
+  }).join("");
+}
+
+function toast(msg,type){
+  type=type||"info";
+  var icons={ok:"✓",err:"✕",info:"i"};
+  toastEl.className="toast "+type;
+  toastEl.querySelector(".ti").textContent=icons[type];
+  toastEl.querySelector(".tt").textContent=msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastEl._h);
+  toastEl._h=setTimeout(function(){toastEl.classList.remove("show");},2800);
+}
+
+document.addEventListener("keydown",function(e){
+  if(e.target.matches("input,select,textarea")) return;
+  var k=e.key.toLowerCase();
+  if("123456".indexOf(k)>=0){
+    var idx=parseInt(k,10)-1;
+    if(idx<dayBtns.length) dayBtns[idx].click();
+  } else if(k==="w"){ renderWeek(); }
+  else if(k==="n"){ $("btnNow").click(); }
+  else if(k==="a"){ if(isAdminNow) logoutAdmin(); else openLogin(); }
+});
+
+(function(){
+  var p=new URLSearchParams(location.search);
+  if(p.get("group") && GROUPS[p.get("group")]){curGroup=p.get("group");$("grp").value=curGroup;}
+  if(p.get("day") && DAY_ABBR.indexOf(p.get("day"))>=0){
+    curDay=p.get("day");
+    dayBtns.forEach(function(x){x.classList.remove("sel");x.classList.remove("today");if(x.dataset.day===curDay){x.classList.add("sel");if(curDay===dayFromDate(new Date()))x.classList.add("today");}});
+  }
+})();
+
+fillCmpSelects();
+updateRoleUI();
+renderHistory();
+skeleton();
+setTimeout(function(){render();},450);
+setInterval(function(){ if(!weekMode) updateNext(); updateUpd(); },30000);
+</script>
+</body>
+</html>
